@@ -1,0 +1,3 @@
+numpy>=1.24
+opencv-python>=4.7        # module cv2.aruco inclus depuis OpenCV 4.7 (testé avec 5.0)
+matplotlib>=3.7

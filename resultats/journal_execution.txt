@@ -1,0 +1,59 @@
+OpenCV 5.0.0 — NumPy 2.5.3
+Illustration — projection d'un point 3D (modèle sténopé)
+  K = [[800.0, 0.0, 320.0], [0.0, 800.0, 240.0], [0.0, 0.0, 1.0]]   R = I   t = [0.0, 0.0, 0.5]   P = [0.1, 0.05, 0.0]
+  1) repère caméra  Pc = R·P + t = [0.1, 0.05, 0.5]
+  2) normalisé      (x, y) = (X/Z, Y/Z) = (0.200, 0.100)
+  3) pixels         u = fx·x + cx = 480.0   v = fy·y + cy = 320.0
+  Vérification OpenCV (cv2.projectPoints) : [480.0, 320.0]
+
+=== 1. Calibration par damier ===
+  Damiers détectés : 23/30
+  RMS OpenCV = 0.086 px   erreur moyenne de reprojection = 0.060 px
+  fx=800.0 (vrai 800)  fy=800.0  cx=319.9 (vrai 320)  cy=240.1 (vrai 240)
+  k1=-0.2592 (vrai -0.25)  k2=0.1583 (vrai 0.10)
+   3 vues : RMS=0.068px  erreur fx=0.14±0.13 %  erreur centre=1.92px  |Δk1|=0.017
+   5 vues : RMS=0.084px  erreur fx=0.09±0.07 %  erreur centre=1.05px  |Δk1|=0.014
+   8 vues : RMS=0.076px  erreur fx=0.07±0.05 %  erreur centre=0.63px  |Δk1|=0.011
+  12 vues : RMS=0.083px  erreur fx=0.05±0.04 %  erreur centre=0.54px  |Δk1|=0.010
+  20 vues : RMS=0.085px  erreur fx=0.02±0.02 %  erreur centre=0.26px  |Δk1|=0.009
+
+=== 2. ArUco : détection, pose, cube ===
+ -- distance au marqueur (inclinaison ≤ 25°)
+  distance_m=0.2: détection 88 %  position 0.7 mm  rotation 1.09°  reproj 0.39 px  temps 3.3 ms
+  distance_m=0.5: détection 100 %  position 4.2 mm  rotation 3.85°  reproj 0.21 px  temps 2.8 ms
+  distance_m=1.0: détection 100 %  position 15.4 mm  rotation 13.86°  reproj 0.21 px  temps 2.1 ms
+  distance_m=1.5: détection 100 %  position 35.2 mm  rotation 12.87°  reproj 0.23 px  temps 2.0 ms
+  distance_m=2.0: détection 100 %  position 68.5 mm  rotation 14.82°  reproj 0.22 px  temps 1.9 ms
+  distance_m=2.5: détection 98 %  position 115.4 mm  rotation 17.24°  reproj 0.17 px  temps 2.1 ms
+  distance_m=3.0: détection 90 %  position 176.3 mm  rotation 22.46°  reproj 0.16 px  temps 1.9 ms
+ -- inclinaison du marqueur (d = 0,5 m)
+  inclinaison_deg=0: détection 100 %  position 3.5 mm  rotation 6.21°  reproj 0.22 px  temps 2.3 ms
+  inclinaison_deg=15: détection 100 %  position 3.9 mm  rotation 3.76°  reproj 0.22 px  temps 2.4 ms
+  inclinaison_deg=30: détection 100 %  position 4.7 mm  rotation 2.07°  reproj 0.19 px  temps 2.6 ms
+  inclinaison_deg=45: détection 100 %  position 3.9 mm  rotation 1.72°  reproj 0.21 px  temps 2.6 ms
+  inclinaison_deg=60: détection 100 %  position 4.9 mm  rotation 1.39°  reproj 0.22 px  temps 2.6 ms
+  inclinaison_deg=70: détection 100 %  position 5.4 mm  rotation 1.65°  reproj 0.21 px  temps 2.6 ms
+  inclinaison_deg=78: détection 98 %  position 5.4 mm  rotation 1.20°  reproj 0.21 px  temps 3.0 ms
+  inclinaison_deg=84: détection 98 %  position 5.4 mm  rotation 0.94°  reproj 0.21 px  temps 2.7 ms
+ -- bruit d'image : gigue (pose fixe, d = 0,5 m)
+  σ=0: détection 100 %  gigue 0.00 mm  erreur position 4.2 mm  rotation 0.94°  temps 2.4 ms
+  σ=10: détection 100 %  gigue 0.57 mm  erreur position 4.2 mm  rotation 0.94°  temps 10.5 ms
+  σ=20: détection 100 %  gigue 2.40 mm  erreur position 4.2 mm  rotation 1.03°  temps 16.9 ms
+  σ=40: détection 100 %  gigue 4.17 mm  erreur position 4.6 mm  rotation 1.97°  temps 18.7 ms
+  σ=60: détection 100 %  gigue 7.38 mm  erreur position 6.6 mm  rotation 3.43°  temps 19.9 ms
+  σ=80: détection 85 %  gigue 6.78 mm  erreur position 5.9 mm  rotation 4.11°  temps 21.8 ms
+ -- résolution de l'image (latence) 
+  echelle_resolution=0.5: détection 100 %  position 5.9 mm  rotation 6.78°  reproj 0.19 px  temps 1.9 ms
+  echelle_resolution=1.0: détection 100 %  position 4.5 mm  rotation 2.26°  reproj 0.21 px  temps 2.3 ms
+  echelle_resolution=2.0: détection 100 %  position 2.2 mm  rotation 1.74°  reproj 0.34 px  temps 4.4 ms
+
+=== 3. Vidéo : caméra en orbite autour du marqueur ===
+  120/120 images avec marqueur détecté ; erreur position médiane = 3.2 mm ; orientation médiane = 0.62°
+
+=== 4. Dérive d'un suivi sans marqueur (modèle jouet) ===
+  écart de fermeture = 0.39 m sur 40 m parcourus (1.0 %) ; erreur max après correction = 0.06 m
+
+=== 5. Images d'accroche et étapes du pipeline ===
+  images enregistrées dans resultats/ (accroche_*.png, etape_*.png)
+
+Terminé en 48 s — résultats dans /home/claude/RA_Sujet11/resultats

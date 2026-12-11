@@ -1,0 +1,6 @@
+Illustration — projection d'un point 3D (modèle sténopé)
+  K = [[800.0, 0.0, 320.0], [0.0, 800.0, 240.0], [0.0, 0.0, 1.0]]   R = I   t = [0.0, 0.0, 0.5]   P = [0.1, 0.05, 0.0]
+  1) repère caméra  Pc = R·P + t = [0.1, 0.05, 0.5]
+  2) normalisé      (x, y) = (X/Z, Y/Z) = (0.200, 0.100)
+  3) pixels         u = fx·x + cx = 480.0   v = fy·y + cy = 320.0
+  Vérification OpenCV (cv2.projectPoints) : [480.0, 320.0]
